@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkWise — Smart Parking Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="app-loader" class="app-loader" aria-hidden="true">
+    <div class="app-loader-orb"></div>
+    <div class="app-loader-badge">PW</div>
+    <div class="app-loader-ring"></div>
+    <div class="app-loader-text font-tight">ParkWise</div>
+    <div class="app-loader-sub">Booting smart parking grid…</div>
+  </div>
+
+  <div class="ambient-orb-field" aria-hidden="true">
+    <span class="ambient-orb orb-a"></span>
+    <span class="ambient-orb orb-b"></span>
+    <span class="ambient-orb orb-c"></span>
+  </div>
+
+  <button type="button" id="global-theme-toggle" class="theme-toggle-btn" style="position:fixed; top:20px; right:20px; z-index:2000;" onclick="toggleAppTheme()" aria-label="Toggle dark mode">🌙</button>
+
+  <div id="profile-setup-screen" class="screen active">
+    <div class="split-layout">
+      <div class="welcome-branding">
+        <div class="logo-badge">PW</div>
+        <div class="branding-content">
+          <h1 class="font-tight">Complete Your Smart Profile</h1>
+          <p>Unlock flawless booking automation, instant dynamic wallet integration, and customized vehicle matching parameters.</p>
+        </div>
+        <div class="branding-footer">© 2026 ParkWise Inc. All rights reserved.</div>
+      </div>
+      
+      <div class="form-scroller">
+        <div class="form-container glass-card">
+          <div class="form-header">
+            <h2 class="font-tight">Profile Registration</h2>
+            <p>Provide your details below to activate premium parking privileges.</p>
+            
+            <div class="progress-wrapper">
+              <div class="progress-labels">
+                <span class="step-lbl active">Personal</span>
+                <span class="step-lbl">Vehicle</span>
+                <span class="step-lbl">Preferences</span>
+              </div>
+              <div class="progress-bar-container">
+                <div id="setup-progress" class="progress-bar-fill" style="width: 33.3%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <form id="profile-form" novalidate>
+            <div class="form-stage" data-stage="1">
+              <div class="avatar-upload-box">
+                <div class="avatar-preview-wrapper">
+                  <div id="avatar-placeholder" class="avatar-placeholder">?</div>
+                  <img id="avatar-img-preview" class="hidden" alt="Profile View" />
+                </div>
+                <label for="profile-photo-input" class="avatar-upload-btn">Upload Profile Photo</label>
+                <input type="file" id="profile-photo-input" accept="image/*" class="hidden" />
+                <span class="avatar-optional-hint">Optional — we'll generate an avatar from your name if you skip this.</span>
+              </div>
+
+              <div class="field floating-group">
+                <div class="input-wrap">
+                  <input type="text" id="full-name" class="input-field" placeholder=" " required />
+                  <label for="full-name">Full Name *</label>
+                  <span class="status-indicator"></span>
+                </div>
+                <span class="error-msg">Please enter a valid alphabet-only full name.</span>
+              </div>
+
+              <div class="field floating-group">
+                <div class="input-wrap">
+                  <input type="email" id="email-address" class="input-field" placeholder=" " required />
+                  <label for="email-address">Email Address *</label>
+                  <span class="status-indicator"></span>
+                </div>
+                <span class="error-msg">Enter a valid email layout structured syntax.</span>
+              </div>
+
+              <div class="field floating-group">
+                <div class="input-wrap">
+                  <input type="tel" id="mobile-number" class="input-field" placeholder=" " required maxlength="10" />
+                  <label for="mobile-number">Mobile Number *</label>
+                  <span class="status-indicator"></span>
+                </div>
+                <span class="error-msg">Enter a valid 10-digit mobile line sequence.</span>
+              </div>
+
+              <div class="form-navigation-actions">
+                <button type="button" class="btn btn-primary next-stage-btn" data-target="2">Continue to Vehicle Details</button>
+              </div>
+            </div>
+
+            <div class="form-stage hidden" data-stage="2">
+              <div class="field floating-group">
+                <div class="input-wrap">
+                  <input type="text" id="vehicle-number" class="input-field" placeholder=" " required />
+                  <label for="vehicle-number">Vehicle Number *</label>
+                  <span class="status-indicator"></span>
+                </div>
+                <span class="error-msg">Format tracking mismatch (e.g., MH12AB1234).</span>
+              </div>
+
+              <div class="field floating-group dropdown-field">
+                <div class="input-wrap">
+                  <select id="vehicle-type" class="input-field select-field" required>
+                    <option value="" disabled selected hidden></option>
+                    <option value="Bike">Bike</option>
+                    <option value="Car">Car</option>
+                    <option value="SUV">SUV</option>
+                    <option value="EV">EV</option>
+                    <option value="Van">Van</option>
+                    <option value="Truck">Truck</option>
+                  </select>
+                  <label for="vehicle-type">Vehicle Type *</label>
+                </div>
+                <span class="error-msg">Please select an appropriate dynamic chassis format.</span>
+              </div>
+
+              <div class="grid-form-row">
+                <div class="field floating-group">
+                  <div class="input-wrap">
+                    <input type="text" id="vehicle-brand" class="input-field" placeholder=" " />
+                    <label for="vehicle-brand">Brand <span class="field-optional-tag">Optional</span></label>
+                  </div>
+                </div>
+                <div class="field floating-group">
+                  <div class="input-wrap">
+                    <input type="text" id="vehicle-model" class="input-field" placeholder=" " required />
+                    <label for="vehicle-model">Model *</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-form-row">
+                <div class="field floating-group">
+                  <div class="input-wrap">
+                    <input type="text" id="vehicle-color" class="input-field" placeholder=" " />
+                    <label for="vehicle-color">Color <span class="field-optional-tag">Optional</span></label>
+                  </div>
+                </div>
+                <div class="field floating-group">
+                  <div class="input-wrap">
+                    <input type="text" id="dl-number" class="input-field" placeholder=" " />
+                    <label for="dl-number">Driving License (Optional)</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-navigation-actions">
+                <button type="button" class="btn btn-secondary prev-stage-btn" data-target="1">Back</button>
+                <button type="button" class="btn btn-primary next-stage-btn" data-target="3">Continue to Location</button>
+              </div>
+            </div>
+
+            <div class="form-stage hidden" data-stage="3">
+              <div class="grid-form-row">
+                <div class="field floating-group">
+                  <div class="input-wrap">
+                    <input type="text" id="loc-city" class="input-field" placeholder=" " required />
+                    <label for="loc-city">City *</label>
+                  </div>
+                </div>
+                <div class="field floating-group">
+                  <div class="input-wrap">
+                    <input type="text" id="emergency-contact" class="input-field" placeholder=" " maxlength="10" />
+                    <label for="emergency-contact">Emergency Contact <span class="field-optional-tag">Optional</span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field floating-group">
+                <div class="input-wrap">
+                  <input type="text" id="loc-address" class="input-field" placeholder=" " required />
+                  <label for="loc-address">Address *</label>
+                </div>
+              </div>
+
+              <div class="field floating-group dropdown-field">
+                <div class="input-wrap">
+                  <select id="preferred-payment" class="input-field select-field" required>
+                    <option value="" disabled selected hidden></option>
+                    <option value="Wallet">ParkWise Internal Digital Wallet</option>
+                    <option value="UPI">Unified Payments Interface (UPI)</option>
+                    <option value="Credit Card">Premium Credit Card Protocols</option>
+                    <option value="NetBanking">Secure Internet Banking Node</option>
+                  </select>
+                  <label for="preferred-payment">Preferred Payment Method *</label>
+                </div>
+              </div>
+
+              <div class="form-navigation-actions">
+                <button type="button" class="btn btn-secondary prev-stage-btn" data-target="2">Back</button>
+                <button type="submit" id="submit-profile-btn" class="btn btn-primary btn-block" disabled>Complete Profile & Process Registration</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="role-selection-screen" class="screen">
+    <div class="role-selection-viewport">
+      <div class="role-selection-header">
+        <h1 class="font-tight premium-glow-text">Choose Your Role</h1>
+        <p>Select how you want to use the Smart Parking Platform.</p>
+      </div>
+
+      <div class="role-cards-grid">
+        <div class="role-premium-card glass-card" id="card-role-user" onclick="selectRoleRoute('user')">
+          <div class="role-gradient-border"></div>
+          <div class="role-card-inner-content">
+            <div class="animated-icon-sphere profile-user-glow">👤</div>
+            <h3 class="font-tight">User Account</h3>
+            <p class="role-card-description">Book parking spaces, manage bookings, extend parking time, use wallet, and view booking history seamlessly.</p>
+            <button class="btn btn-secondary role-ripple-btn" type="button">
+              Continue as User <span class="arrow-indicator">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="role-premium-card glass-card" id="card-role-admin" onclick="selectRoleRoute('admin')">
+          <div class="role-gradient-border"></div>
+          <div class="role-card-inner-content">
+            <div class="animated-icon-sphere profile-admin-glow">🛠️</div>
+            <h3 class="font-tight">System Admin</h3>
+            <p class="role-card-description">Manage parking slots, monitor bookings, add temporary parking spaces, and track metrics view analytics safely.</p>
+            <button class="btn btn-secondary role-ripple-btn" type="button">
+              Continue as Admin <span class="arrow-indicator">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="user-dashboard-screen" class="screen">
+    <nav class="dashboard-navbar">
+      <div class="nav-branding"><span class="badge">PW</span> ParkWise User Space</div>
+      <div class="user-meta-controls">
+        <div class="wallet-display-pill">💳 Wallet: <span id="user-wallet-val">₹500.00</span></div>
+        <div class="user-pill-identity">
+          <img class="user-avatar-runtime" src="" id="user-display-photo" alt="" />
+          <span id="user-display-name">Active User</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="logoutSession()">Switch Role</button>
+      </div>
+    </nav>
+
+    <div class="dashboard-bodycontainer container">
+      <div id="active-booking-infobox" class="glass-card module-card current-booking-banner hidden">
+        <div class="banner-flex">
+          <div>
+            <h4 class="font-tight">⚡ Ongoing Live Parking Session Active</h4>
+            <p id="live-booking-desc">Slot: P-04 | Space Terminal Alpha</p>
+          </div>
+          <div class="banner-action-buttons">
+            <button class="btn btn-secondary btn-sm" onclick="extendUserBookingTime()">Extend Time</button>
+            <button class="btn btn-primary btn-sm cancel-session-btn" onclick="cancelActiveUserBooking()">Cancel Session</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-dual-grid">
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">🚀 Reserve Premium Parking Terminal</h3>
+          <p class="module-subtitle">Select an active slot from the grid below to start booking process dynamically.</p>
+          
+          <div class="slot-display-legend">
+            <span class="leg-item"><span class="leg-dot color-avail"></span> Available</span>
+            <span class="leg-item"><span class="leg-dot color-occ"></span> Occupied</span>
+            <span class="leg-item"><span class="leg-dot color-bkd"></span> Booked</span>
+            <span class="leg-item"><span class="leg-dot color-sel"></span> Selected</span>
+            <span class="leg-item"><span class="leg-dot color-temp"></span> Temporary</span>
+            <span class="leg-item"><span class="leg-dot color-maint"></span> Maintenance</span>
+          </div>
+
+          <div id="user-parking-grid" class="parking-slots-grid-layout">
+            </div>
+
+          <div id="booking-wizard-actions" class="booking-confirmation-drawer hidden">
+            <div class="divider-text"><span>Booking Preview Summary</span></div>
+            <div class="preview-metric-row">
+              <span>Selected Terminal Code:</span>
+              <strong id="preview-slot-id">-</strong>
+            </div>
+            <div class="preview-metric-row">
+              <span>Hourly Base Cost Strategy:</span>
+              <strong id="preview-slot-rate">₹60/hr</strong>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="executeUserSlotReservation()">Confirm Reservation Parameters</button>
+          </div>
+        </div>
+
+        <div class="side-modules-column">
+          <div class="glass-card module-card">
+            <h3 class="font-tight module-title">🔔 Platform Service Notifications</h3>
+            <div id="user-notif-stack" class="notification-stream-box">
+              <div class="empty-placeholder">No incoming telemetry anomalies recorded.</div>
+            </div>
+          </div>
+
+          <div class="glass-card module-card">
+            <h3 class="font-tight module-title">📜 Verified Booking History Logs</h3>
+            <div id="user-history-log" class="history-stream-box">
+              <div class="empty-placeholder">No historical parameters logged.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-dashboard-screen" class="screen">
+    <nav class="dashboard-navbar admin-navbar-theme">
+      <div class="nav-branding"><span class="badge admin-badge">ADMIN</span> System Infrastructure Hub</div>
+      <div class="user-meta-controls">
+        <span class="admin-session-indicator">🟢 Cluster Node Active</span>
+        <button class="btn btn-secondary btn-sm" onclick="logoutSession()">Switch Role</button>
+      </div>
+    </nav>
+
+    <div class="container admin-tabs-strip-wrap">
+      <div class="admin-tabs-strip">
+        <button class="admin-tab-btn active" data-tab="overview" onclick="switchAdminTab('overview')">📊 Overview</button>
+        <button class="admin-tab-btn" data-tab="pricing" onclick="switchAdminTab('pricing')">💰 Pricing</button>
+        <button class="admin-tab-btn" data-tab="wallet" onclick="switchAdminTab('wallet')">👛 Wallet</button>
+        <button class="admin-tab-btn" data-tab="users" onclick="switchAdminTab('users')">👥 Users</button>
+        <button class="admin-tab-btn" data-tab="reports" onclick="switchAdminTab('reports')">📈 Reports</button>
+      </div>
+    </div>
+
+    <div class="dashboard-bodycontainer container admin-tab-pane" data-pane="overview">
+      <div id="admin-capacity-warning" class="capacity-alert-banner glass-card hidden">
+        <div class="alert-content-wrapper">
+          <div class="alert-icon-graphic">🚫</div>
+          <div>
+            <h4 class="font-tight">Parking Full Condition Triggered</h4>
+            <p>Every active slot is fully loaded with active booking operations or maintenance holds.</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-highlight" onclick="triggerAdminTemporarySlotCreation()">➕ Add Temporary Parking Space</button>
+      </div>
+
+      <div class="analytics-strip-grid">
+        <div class="analytics-card glass-card">
+          <span class="stat-label">System Global Revenue</span>
+          <h2 class="stat-value font-tight" id="stat-revenue">₹14,250.00</h2>
+        </div>
+        <div class="analytics-card glass-card">
+          <span class="stat-label">Active Loaded Slots</span>
+          <h2 class="stat-value font-tight" id="stat-occupancy">4 / 12</h2>
+        </div>
+        <div class="analytics-card glass-card">
+          <span class="stat-label">Anomalies & Maintenance Blocks</span>
+          <h2 class="stat-value font-tight" id="stat-maint">1 Slots</h2>
+        </div>
+      </div>
+
+      <div class="dashboard-dual-grid">
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">🛠️ Manage Infrastructure Slots</h3>
+          <p class="module-subtitle">Click a terminal architecture block below to change status, adjust rates, or execute system maintenance flags.</p>
+          
+          <div id="admin-parking-grid" class="parking-slots-grid-layout">
+            </div>
+        </div>
+
+        <div class="side-modules-column">
+          <div class="glass-card module-card" id="admin-control-editor-box">
+            <h3 class="font-tight module-title">✏️ Terminal Node Editor</h3>
+            <p class="module-subtitle" id="editor-selection-prompt">Select an infrastructure terminal card component above to edit configuration parameters.</p>
+            
+            <div id="editor-active-form" class="hidden">
+              <div class="focused-slot-badge mb-3">Modifying Element ID: <span id="editor-target-id">P-01</span></div>
+              
+              <div class="field">
+                <label>Dynamic Slot Base Operational Status State</label>
+                <div class="status-buttons-selector-strip">
+                  <button type="button" class="btn btn-secondary btn-sm block-btn" onclick="setAdminSlotState('Available')">Available</button>
+                  <button type="button" class="btn btn-secondary btn-sm block-btn" onclick="setAdminSlotState('Occupied')">Occupied</button>
+                  <button type="button" class="btn btn-secondary btn-sm block-btn" onclick="setAdminSlotState('Booked')">Booked</button>
+                  <button type="button" class="btn btn-secondary btn-sm block-btn" onclick="setAdminSlotState('Maintenance')">Maintenance</button>
+                </div>
+              </div>
+
+              <div class="divider-text"><span>Session Overrides</span></div>
+              <div class="button-action-stack">
+                <button type="button" class="btn btn-secondary btn-block" onclick="adminExtendTargetSessionTime()">Extend User Parking Time (+1 Hr)</button>
+                <button type="button" class="btn btn-primary btn-block btn-danger-theme" onclick="adminForceCheckoutSession()">Force Checkout / Evict Space</button>
+                <button type="button" class="btn btn-secondary btn-block btn-warn-theme" onclick="deleteTargetParkingSlot()">Delete Slot Permanently</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card module-card">
+            <h3 class="font-tight module-title">➕ Deploy New Terminal Slot Block</h3>
+            <form id="admin-add-slot-form" onsubmit="executeAdminNewSlotDeployment(event)">
+              <div class="field">
+                <input type="text" id="new-slot-id-input" class="input-field no-icon" placeholder="e.g., P-13" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Provision Terminal Slot</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PRICING TAB PANE ============ -->
+    <div class="dashboard-bodycontainer container admin-tab-pane hidden" data-pane="pricing">
+      <div class="dashboard-dual-grid">
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">💰 Parking Price Management</h3>
+          <p class="module-subtitle">Set base rates and dynamic pricing rules applied across the platform.</p>
+
+          <div class="grid-form-row">
+            <div class="field">
+              <label class="std-field-label">Hourly Rate (₹)</label>
+              <input type="number" id="price-hourly" class="input-field no-icon" min="0" />
+            </div>
+            <div class="field">
+              <label class="std-field-label">Daily Rate (₹)</label>
+              <input type="number" id="price-daily" class="input-field no-icon" min="0" />
+            </div>
+          </div>
+          <div class="grid-form-row">
+            <div class="field">
+              <label class="std-field-label">Weekend Rate (₹/hr)</label>
+              <input type="number" id="price-weekend" class="input-field no-icon" min="0" />
+            </div>
+            <div class="field">
+              <label class="std-field-label">Festival Rate (₹/hr)</label>
+              <input type="number" id="price-festival" class="input-field no-icon" min="0" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveAdminPricingConfig()">Save Pricing Rules</button>
+        </div>
+
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">🎫 Discount Coupons</h3>
+          <p class="module-subtitle">Create promo codes users can apply at checkout.</p>
+          <div class="grid-form-row">
+            <input id="coupon-code-input" placeholder="Coupon code e.g. FEST20" class="input-field no-icon" />
+            <input id="coupon-percent-input" type="number" placeholder="Discount %" class="input-field no-icon" min="1" max="100" />
+          </div>
+          <button class="btn btn-secondary btn-block" onclick="addAdminCoupon()">➕ Add Coupon</button>
+          <div class="divider-text"><span>Active Coupon Codes</span></div>
+          <div id="admin-coupon-list" class="coupon-list-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ WALLET TAB PANE ============ -->
+    <div class="dashboard-bodycontainer container admin-tab-pane hidden" data-pane="wallet">
+      <div class="analytics-strip-grid">
+        <div class="analytics-card glass-card">
+          <span class="stat-label">Wallet Balance</span>
+          <h2 class="stat-value font-tight" id="admin-wallet-balance-stat">₹0.00</h2>
+        </div>
+        <div class="analytics-card glass-card">
+          <span class="stat-label">Total Platform Revenue</span>
+          <h2 class="stat-value font-tight" id="admin-wallet-revenue-stat">₹0.00</h2>
+        </div>
+      </div>
+
+      <div class="dashboard-dual-grid">
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">🏦 Withdraw Funds</h3>
+          <p class="module-subtitle">Transfer wallet balance to your linked bank account or UPI.</p>
+          <div class="field">
+            <input type="number" id="withdraw-amount-input" class="input-field no-icon" placeholder="Amount to withdraw" min="1" />
+          </div>
+          <button class="btn btn-primary btn-block" onclick="executeAdminWithdrawal()">Withdraw to Bank</button>
+        </div>
+
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">🧾 Payment History</h3>
+          <div id="admin-payment-history-list" class="history-stream-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ USERS TAB PANE ============ -->
+    <div class="dashboard-bodycontainer container admin-tab-pane hidden" data-pane="users">
+      <div class="glass-card module-card">
+        <h3 class="font-tight module-title">👥 User Management</h3>
+        <p class="module-subtitle">Search, block, or remove registered platform users.</p>
+        <input id="user-search-input" class="input-field no-icon" placeholder="🔍 Search by name, email, or vehicle number..." oninput="renderAdminUsersTable()" />
+        <div id="admin-users-table-wrap" class="users-table-list"></div>
+      </div>
+    </div>
+
+    <!-- ============ REPORTS TAB PANE ============ -->
+    <div class="dashboard-bodycontainer container admin-tab-pane hidden" data-pane="reports">
+      <div class="report-range-toggle">
+        <button class="btn btn-secondary btn-sm range-btn active-range" data-range="daily" onclick="setAdminReportRange('daily')">Daily</button>
+        <button class="btn btn-secondary btn-sm range-btn" data-range="weekly" onclick="setAdminReportRange('weekly')">Weekly</button>
+        <button class="btn btn-secondary btn-sm range-btn" data-range="monthly" onclick="setAdminReportRange('monthly')">Monthly</button>
+      </div>
+
+      <div class="dashboard-dual-grid">
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">📈 Revenue Graph</h3>
+          <p class="module-subtitle" id="admin-revenue-chart-subtitle">Revenue collected over the last 7 days.</p>
+          <div id="admin-revenue-chart"></div>
+        </div>
+        <div class="glass-card module-card">
+          <h3 class="font-tight module-title">📊 Parking Usage</h3>
+          <p class="module-subtitle">Most booked terminal slots on the platform.</p>
+          <div id="admin-usage-chart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-overlay" class="toast-message-element">
+    <span class="toast-icon" id="toast-icon-span">✓</span>
+    <span id="toast-message-string">Telemetry update sequence recorded successfully.</span>
+  </div>
+
+  <div id="success-popup-overlay" class="success-popup-overlay">
+    <div class="success-popup-card glass-card">
+      <div class="success-checkmark-wrap">
+        <svg class="success-checkmark-svg" viewBox="0 0 52 52">
+          <circle class="success-checkmark-circle" cx="26" cy="26" r="23" fill="none"/>
+          <path class="success-checkmark-check" fill="none" d="M14 27l7 7 16-16"/>
+        </svg>
+      </div>
+      <h3 class="font-tight" id="success-popup-title">Booking Confirmed!</h3>
+      <p id="success-popup-message">Your slot has been reserved successfully.</p>
+      <button class="btn btn-primary btn-block" onclick="closeSuccessPopup()">Continue</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="ui-enhance.js"></script>
+</body>
+</html>
